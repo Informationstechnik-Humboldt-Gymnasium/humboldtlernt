@@ -169,6 +169,8 @@ die Lerneinheiten in `lessons/`. **Sichert den Ordner `data/` regelmäßig.**
 
 Ohne Docker geht es auch: `npm install --omit=dev` und `npm start` hinter einem
 Reverse-Proxy (nginx, Apache) mit HTTPS. Wichtig: der Proxy muss den `Host`-Header durchreichen.
+Eine vollständige Anleitung dafür (nginx, systemd, Let's Encrypt, Auto-Update, Backup, IServ-Web-Modul)
+steht in [`docs/BETRIEB.md`](docs/BETRIEB.md).
 
 ### Automatische Updates aus GitHub
 
