@@ -87,8 +87,11 @@ export function subjectCard(fach, own, sets) {
         ${grade ? `<span class="badge">Deine Klasse ${esc(grade.stufe)}</span>` : ''}
       </div>
       <span class="grade-name">${esc(fach.fach)}</span>
-      <span class="small muted">${grade ? `${p.topics} Themen mit Erklärungen und Übungen` : esc(fach.beschreibung || `Klasse ${stufen.join(', ')}`)}</span>
-      ${p ? bar(p.prozent, `${p.done} von ${p.total} Übungen gelöst`) : ''}
+      <span class="small muted">${grade ? `${p.topics} Themen mit Erklärungen und Übungen`
+        : esc(stufen.length ? `Klasse ${stufen.join(', ')}` : (fach.beschreibung || ''))}</span>
+      ${p ? (p.done
+        ? bar(p.prozent, `${p.done} von ${p.total} Übungen gelöst`)
+        : `<span class="small muted karte-fuss">${p.total} Übungen · noch nicht begonnen</span>`) : ''}
     </a>`;
 }
 
@@ -198,7 +201,9 @@ export function gradePickerPage({ user, fach, grades, own, sets }) {
           <span class="grade-num" aria-hidden="true">${g.stufe}</span>
           <span class="grade-name">${esc(g.name)}${g.stufe === own ? ' <span class="badge">Deine Klasse</span>' : ''}</span>
           <span class="small muted">${g.themenfelder.length} Themenfeld${g.themenfelder.length === 1 ? '' : 'er'}${ready ? ` · ${p.topics} Themen` : ' · in Vorbereitung'}</span>
-          ${ready ? bar(p.prozent, `${p.prozent} % geschafft`) : ''}
+          ${ready ? (p.done
+            ? bar(p.prozent, `${p.prozent} % geschafft`)
+            : `<span class="small muted karte-fuss">${p.total} Übungen · noch nicht begonnen</span>`) : ''}
         </a>`;
       }).join('')}
     </div>
@@ -272,7 +277,10 @@ function topicHead({ fach, grade, topic, tab, progress }) {
       <span class="eyebrow">${esc(topic.themenfeldTitel)}</span>
       <h1>${esc(topic.titel)}</h1>
       <div class="topic-status">
-        <span class="${progress.verstanden ? 'ok-text' : 'muted'}">Verstehen ${progress.verstanden ? '✓' : '○'}</span>
+        <span class="status" data-verstanden="${progress.verstanden ? 1 : 0}">
+          <span class="status-punkt" aria-hidden="true"></span>
+          <span data-status-text>${progress.verstanden ? 'Verstehen abgeschlossen' : 'Verstehen offen'}</span>
+        </span>
         <span class="muted">Übungen <b data-progress-count>${progress.done} / ${progress.total}</b></span>
         <div class="bar" aria-hidden="true"><span data-progress-bar style="width:${progress.prozent}%"></span></div>
         <span class="muted" data-progress-pct>${progress.prozent} %</span>
@@ -315,15 +323,6 @@ export function topicUnderstandPage({ user, fach, grade, topic, progress, lesson
           <h2>${md(a.titel)}</h2>
           ${mdBlock(a.text)}
         </section>`).join('')}
-        ${(v.formeln || []).length ? `
-        <section class="box formulas">
-          <h2>Formeln</h2>
-          ${v.formeln.map(f => `
-          <div class="formula">
-            <div class="formula-main">${md(f.formel)}</div>
-            ${f.bedeutung ? `<div class="formula-legend">${md(f.bedeutung)}</div>` : ''}
-          </div>`).join('')}
-        </section>` : ''}
         ${lessons.map(l => lessonFrame(l, lessonDone.has(l.slug))).join('')}
         ${v.merksatz ? `<section class="box merksatz"><h2>Merksatz</h2>${mdBlock(v.merksatz)}</section>` : ''}
         ${v.alltag ? `<section class="box alltag"><h2>Im Alltag</h2>${mdBlock(v.alltag)}</section>` : ''}
@@ -343,6 +342,17 @@ export function topicUnderstandPage({ user, fach, grade, topic, progress, lesson
           ${topic.uebungen.length ? `<a class="btn primary" href="/${fach.id}/${grade.stufe}/${esc(topic.id)}/ueben">Weiter zu den Übungen →</a>` : ''}
         </div>
       </div>
+      ${(v.formeln || []).length ? `
+      <aside class="topic-rail">
+        <section class="box formulas">
+          <h2>Formeln</h2>
+          ${v.formeln.map(f => `
+          <div class="formula">
+            <div class="formula-main">${md(f.formel)}</div>
+            ${f.bedeutung ? `<div class="formula-legend">${md(f.bedeutung)}</div>` : ''}
+          </div>`).join('')}
+        </section>
+      </aside>` : ''}
     </div>`,
   });
 }

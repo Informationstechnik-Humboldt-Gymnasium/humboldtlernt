@@ -181,6 +181,8 @@ th { color: var(--muted); font-weight: 600; font-size: .82rem; }
 .grade-num { font-size: 2.6rem; font-weight: 750; line-height: 1; color: var(--accent); }
 .grade-name { font-size: 1.1rem; font-weight: 600; letter-spacing: -.01em; }
 .grade-card .bar, .card .bar { width: 100%; max-width: 160px; }
+/* Fuß der Karte immer unten, damit die Karten einer Zeile gleich aussehen */
+.grade-card .progress-line, .grade-card .karte-fuss, .card .karte-fuss { margin-top: auto; padding-top: 4px; }
 /* Fach-Kachel: Schaltzeichen des Fachs, sonst der Anfangsbuchstabe */
 .fach-icon { display: inline-grid; place-items: center; width: 42px; height: 42px; border-radius: 11px; background: var(--soft-accent); color: var(--accent); font-size: 1.25rem; font-weight: 700; }
 .fach-icon svg { display: block; width: 24px; height: 24px; }
@@ -216,6 +218,11 @@ th { color: var(--muted); font-weight: 600; font-size: .82rem; }
 .topic-head h1 { margin-bottom: 8px; }
 .topic-status { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 18px; font-size: .9rem; }
 .topic-status .bar { width: 180px; }
+/* Zustand „verstanden“: Punkt und Wort, nie nur die Farbe */
+.topic-status .status { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); }
+.topic-status .status[data-verstanden="1"] { color: var(--ok); font-weight: 600; }
+.status-punkt { width: 13px; height: 13px; flex: none; border-radius: 50%; border: 2px solid var(--border-strong); }
+.status[data-verstanden="1"] .status-punkt { background: var(--ok); border-color: var(--ok); }
 /* Zwei Schritte des Themas als Reiter: 1 Verstehen, 2 Üben */
 .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 0; border-bottom: 1px solid var(--border); }
 .tabs a { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 18px; border: 1px solid transparent; border-radius: 12px 12px 0 0; margin-bottom: -1px; text-decoration: none; color: var(--text-2); }
@@ -224,7 +231,17 @@ th { color: var(--muted); font-weight: 600; font-size: .82rem; }
 .tab-step { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--border-strong); color: var(--muted); font-size: .8rem; font-weight: 700; }
 .tabs a.active .tab-step { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--accent-fill-text); }
 
-.topic-main { max-width: 860px; }
+/* Thema: Text und Formeln nebeneinander. Unter 900 px rutschen die Formeln unter den Text.
+   Begrenzt wird die Zeilenlänge des Fließtexts (etwa 68 Zeichen), nicht die Spalte –
+   die interaktiven Erklärungen brauchen die volle Breite. */
+.topic-grid { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0 28px; }
+.topic-main { flex: 999 1 420px; min-width: 0; max-width: 860px; }
+.topic-rail { flex: 1 1 270px; min-width: 0; }
+@media (min-width: 901px) { .topic-rail { position: sticky; top: 130px; } }
+.topic-rail .box { margin-top: 16px; }
+/* In der schmalen Begleitspalte steht die Bedeutung unter der Formel, nicht daneben */
+.topic-rail .formula { grid-template-columns: 1fr; gap: 4px; }
+.explain p, .explain ul, .explain ol, .box p, .box ul, .box ol, .ex-q p { max-width: 68ch; }
 .box { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 18px; margin: 16px 0; }
 .box h2 { font-size: 1rem; margin: 0 0 6px; }
 .box ul { margin: 0; padding-left: 20px; }

@@ -172,8 +172,9 @@
       und.dataset.understood = on ? '1' : '0';
       und.textContent = on ? '✓ Verstanden' : 'Ich habe es verstanden';
       und.classList.toggle('ok', on);
-      var s = $('.topic-status span');
-      if (s) { s.textContent = 'Verstehen ' + (on ? '✓' : '○'); s.className = on ? 'ok-text' : 'muted'; }
+      var s = $('.topic-status .status'), st = s && s.querySelector('[data-status-text]');
+      if (s) s.dataset.verstanden = on ? '1' : '0';
+      if (st) st.textContent = on ? 'Verstehen abgeschlossen' : 'Verstehen offen';
       updateProgress(r.fortschritt);
     }, function (err) { alert(err.message); });
   });
