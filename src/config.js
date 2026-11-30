@@ -24,6 +24,8 @@ export const config = {
   port: parseInt(env('PORT', '3000'), 10),
   baseUrl: env('BASE_URL', 'http://localhost:3000').replace(/\/+$/, ''),
   siteName: env('SITE_NAME', 'Lernseite'),
+  // Zweite Zeile neben dem Namen in der Kopfzeile, z. B. der Schulname. Leer = nur der Name.
+  siteSubtitle: env('SITE_SUBTITLE'),
   sessionSecret: env('SESSION_SECRET'),
   iserv: {
     url: env('ISERV_URL').replace(/\/+$/, ''),

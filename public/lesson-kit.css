@@ -1,17 +1,22 @@
 /* Gemeinsames Aussehen für interaktive Erklärungen (lessons/k9-*).
    Einbinden mit <link rel="stylesheet" href="../../static/lesson-kit.css"> */
+/* Gleiche Farbwerte wie public/style.css, damit Lektion und Seite zusammenpassen.
+   --daten-a und --daten-b sind die beiden Kurvenfarben für Diagramme mit zwei Messreihen;
+   sie sind auf Farbfehlsichtigkeit geprüft, trotzdem jede Kurve zusätzlich beschriften. */
 :root {
-  --bg: #f6f5f1; --card: #ffffff; --text: #1d1c1a; --muted: #6b6a64; --border: #e3e1d9; --line: #2b2a27;
-  --accent: #2563a8; --accent-text: #fff; --soft-accent: #e7effa;
-  --ok: #2f8a4c; --ok-soft: #e4f3e8; --warn: #b4441f; --warn-soft: #fbe9e2;
-  --pos: #e0641f; --neg: #2a7bd1; --lamp: #ffc83d; --grid: #ece9e1; --c3: #8a4fd1;
+  --bg: #f5f3ee; --card: #ffffff; --text: #1a1917; --muted: #5e5c56; --border: #e3dfd5; --line: #2b2a27;
+  --accent: #1d4e89; --accent-text: #fff; --soft-accent: #e8eef6; --accent-fill: #1d4e89; --accent-fill-text: #ffffff;
+  --ok: #1c6b3c; --ok-soft: #e4f0e7; --warn: #99401a; --warn-soft: #f8e7dd;
+  --pos: #e0641f; --neg: #2a7bd1; --lamp: #ffc83d; --grid: #edeae2; --c3: #8a4fd1;
+  --daten-a: #2e6db4; --daten-b: #b95424;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #191917; --card: #232321; --text: #ecebe6; --muted: #a3a19a; --border: #383734; --line: #d8d6ce;
-    --accent: #5b9be0; --accent-text: #0e1a29; --soft-accent: #1e2a3a;
-    --ok: #5cc47c; --ok-soft: #1f3326; --warn: #f08a66; --warn-soft: #3a241c;
-    --pos: #ff8a45; --neg: #5aa4f0; --grid: #2c2c29; --c3: #b18af0;
+    --bg: #161614; --card: #201f1d; --text: #edebe5; --muted: #a19e95; --border: #35332f; --line: #d8d6ce;
+    --accent: #7fb0e8; --accent-text: #0e1a29; --soft-accent: #1e2c40; --accent-fill: #2e6db4; --accent-fill-text: #ffffff;
+    --ok: #6bc98a; --ok-soft: #1f3326; --warn: #f08a66; --warn-soft: #3a241c;
+    --pos: #ff8a45; --neg: #5aa4f0; --grid: #2e2c28; --c3: #b18af0;
+    --daten-a: #5f9dde; --daten-b: #dd7a49;
   }
 }
 * { box-sizing: border-box; }
@@ -45,8 +50,9 @@ svg text { font-family: inherit; fill: var(--text); }
 input[type=range] { width: 100%; accent-color: var(--accent); height: 28px; }
 select, button { font: inherit; font-size: .92rem; padding: 7px 12px; border-radius: 9px; border: 1px solid var(--border); background: var(--card); color: var(--text); cursor: pointer; }
 button:hover { border-color: var(--muted); }
-button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
-button[aria-pressed=true] { background: var(--text); color: var(--card); border-color: var(--text); }
+button.primary { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--accent-fill-text); font-weight: 600; }
+/* Gedrückter Umschalter: dieselbe Füllfarbe wie überall sonst auf der Seite */
+button[aria-pressed=true] { background: var(--accent-fill); color: var(--accent-fill-text); border-color: var(--accent-fill); font-weight: 600; }
 .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 12px; }
 .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
 .seg button { border: 0; border-radius: 0; }
