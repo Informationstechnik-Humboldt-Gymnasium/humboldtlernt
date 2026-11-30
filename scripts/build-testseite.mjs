@@ -167,7 +167,13 @@ window.fetch = async function (url, opts) {
 function layout({ title, body, ohneNav, admin, wide, bare }) {
   document.title = (title ? title + ' · ' : '') + 'Lernseite – Testseite';
   const klassen = ['', '5a', '6a', '7a', '8a', '9a', '10a'];
-  const fachLinks = FAECHER.filter(f => f.stufen.length || SchulApp.funktionAn('sandbox')).map(f => \`<a href="/\${f.id}">\${esc(f.kurz)}</a>\`).join('');
+  const hierFach = ((location.hash.slice(1) || '/').split('?')[0].split('/').filter(Boolean)[0]) || '';
+  const SANDBOX_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/><path d="M13 7h8M17 3v8M7 13v8M3 17h8"/></svg>';
+  const fachLinks = FAECHER.filter(f => f.stufen.length || SchulApp.funktionAn('sandbox')).map(f => {
+    const aktiv = f.id === hierFach, sandbox = (f.simulationen || []).length > 0;
+    const klassen = [aktiv && 'active', sandbox && !aktiv && 'sandbox'].filter(Boolean).join(' ');
+    return \`<a href="/\${f.id}"\${klassen ? ' class="' + klassen + '"' : ''}\${aktiv ? ' aria-current="page"' : ''}>\${sandbox ? SANDBOX_ICON : ''}\${esc(f.kurz)}</a>\`;
+  }).join('');
   const angemeldet = SchulApp.banner();
   return \`
   <div class="test-banner">\${angemeldet || \`
@@ -175,10 +181,16 @@ function layout({ title, body, ohneNav, admin, wide, bare }) {
     <label>Simulierte Klasse <select id="tKlasse">\${klassen.map(k => \`<option value="\${k}" \${k === (state.klasse || '') ? 'selected' : ''}>\${k || 'keine'}</option>\`).join('')}</select></label>
     <button type="button" id="tReset" class="link">Fortschritt zurücksetzen</button>\`}
   </div>
-  \${ohneNav ? '' : \`<nav class="top" aria-label="Hauptmenü">
-    <a class="brand" href="/">Lernseite</a>
-    <div class="nav-right">\${fachLinks}\${SchulApp.angemeldet() ? '' : '<span class="who">Gast' + (state.klasse ? ' · ' + esc(state.klasse) : '') + '</span>'}\${SchulApp.navRechts()}</div>
-  </nav>\`}
+  \${ohneNav ? '' : \`<header class="kopf">
+    <nav class="top" aria-label="Hauptmenü">
+      <a class="brand" href="/">
+        <span class="logo" aria-hidden="true">L</span>
+        <span class="brand-text"><strong>Lernseite</strong><small>Humboldt-Gymnasium Berlin-Tegel</small></span>
+      </a>
+      <div class="nav-right">\${SchulApp.angemeldet() ? '' : '<span class="who"><span class="initialen" aria-hidden="true">G</span><span class="who-text">Gast' + (state.klasse ? ' · ' + esc(state.klasse) : '') + '</span></span>'}\${SchulApp.navRechts()}</div>
+    </nav>
+    \${bare ? '' : \`<nav class="fachnav" aria-label="Fächer"><div class="pillen">\${fachLinks}</div></nav>\`}
+  </header>\`}
   <main id="inhalt"\${admin || wide || bare ? ' class="' + [admin && 'admin-seite', wide && 'wide', bare && 'bare'].filter(Boolean).join(' ') + '"' : ''}>\${SchulApp.meldungHtml()}\${body}</main>
   <footer class="fuss"><a href="\${fbLink()}">Feedback &amp; Fehler melden</a><span aria-hidden="true">·</span><a href="/impressum">Impressum</a><span aria-hidden="true">·</span><a href="/datenschutz">Datenschutz</a></footer>\`;
 }
@@ -307,7 +319,7 @@ ${read('public/style.css')}
 .test-banner { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; justify-content: center; padding: 6px 16px; font-size: .85rem; background: var(--warn-soft); color: var(--warn); }
 .test-banner select { font: inherit; padding: 2px 6px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--text); }
 .test-banner .link { color: var(--warn); text-decoration: underline; }
-#lesson { height: calc(100vh - 150px); }
+#lesson { height: calc(100vh - 158px); }
 main.bare { padding: 0; }   /* Simulationen: volle Breite wie auf der Lernseite (wide/bare aus views-fach.js) */
 ${read('testseite/schule.css')}
 </style>

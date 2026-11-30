@@ -24,6 +24,34 @@ const gradeSwitch = (fach, grades, current) => `
 
 // ---------------------------------------------------------------- Fach wählen
 
+/**
+ * Kachelbild der Fachkarten: ein einfaches Linien-Symbol je Fach, gezeichnet mit currentColor,
+ * damit es im Dark Mode mitfärbt. Ein Fach ohne Eintrag bekommt seinen Anfangsbuchstaben.
+ * Ein neues Fach braucht hier also nichts – nur einen Eintrag, wenn es ein Symbol haben soll.
+ */
+const S = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${p}</svg>`;
+const FACH_SYMBOLE = {
+  // Widerstand im Stromkreis
+  physik: S('<path d="M2 12h4"/><rect x="6" y="8" width="12" height="8" rx="1"/><path d="M18 12h4"/>'),
+  // Erlenmeyerkolben
+  chemie: S('<path d="M9 3h6"/><path d="M10 3v6L5 19a1.5 1.5 0 0 0 1.4 2h11.2A1.5 1.5 0 0 0 19 19L14 9V3"/><path d="M7.5 15h9"/>'),
+  // Zelle mit Zellkern
+  biologie: S('<circle cx="12" cy="12" r="9"/><circle cx="10" cy="10.5" r="3"/><path d="M14.5 14.5c1.2 1 2.1 1.6 3 2"/>'),
+  // Waage
+  ethik: S('<path d="M12 5v15"/><path d="M7 20h10"/><path d="M4 8h16"/><path d="M4 8 1.5 13h5z"/><path d="M20 8l-2.5 5h5z"/>'),
+  // Sprechblasen
+  englisch: S('<path d="M3 6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H8l-5 4z"/><path d="M18 9a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-1l-3 3v-3"/>'),
+  // Gebäude mit Säulen
+  politik: S('<path d="M3 9 12 4l9 5"/><path d="M5.5 9v9M9.8 9v9M14.2 9v9M18.5 9v9"/><path d="M3 21h18"/>'),
+  // Zahnrad
+  timp: S('<circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>'),
+  // Spitze Klammern
+  informatik: S('<path d="M9 7 4 12l5 5M15 7l5 5-5 5M13.5 4.5l-3 15"/>'),
+  // Bauklötze
+  sandbox: S('<rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/><path d="M13 7h8M17 3v8M7 13v8M3 17h8"/>'),
+};
+const fachSymbol = fach => FACH_SYMBOLE[fach.id] || esc(fach.fach.charAt(0));
+
 export function subjectPickerPage({ user, faecher, own, sets }) {
   return layout({
     title: 'Fächer', user, body: `
@@ -54,7 +82,10 @@ export function subjectCard(fach, own, sets) {
   const stufen = grades.map(g => g.stufe);
   return `
     <a class="grade-card" href="${esc(href)}">
-      <span class="grade-num" aria-hidden="true">${esc(fach.fach.charAt(0))}</span>
+      <div class="card-top">
+        <span class="fach-icon" aria-hidden="true">${fachSymbol(fach)}</span>
+        ${grade ? `<span class="badge">Deine Klasse ${esc(grade.stufe)}</span>` : ''}
+      </div>
       <span class="grade-name">${esc(fach.fach)}</span>
       <span class="small muted">${grade ? `${p.topics} Themen mit Erklärungen und Übungen` : esc(fach.beschreibung || `Klasse ${stufen.join(', ')}`)}</span>
       ${p ? bar(p.prozent, `${p.done} von ${p.total} Übungen gelöst`) : ''}
@@ -118,7 +149,7 @@ const simSymbol = icon => SIM_SYMBOLE[icon] || esc(icon);
 /** Übersicht der Simulationen. Neue Simulationen erscheinen hier, sobald sie in stufen.json stehen. */
 export function simulationsPage({ user, fach }) {
   return layout({
-    title: fach.fach, user, body: `
+    title: fach.fach, user, aktivesFach: fach.id, body: `
     <header class="page-head">
       <h1>${esc(fach.fach)}</h1>
       <p class="muted">${fach.beschreibung ? md(fach.beschreibung) : 'Wähle eine Simulation.'}</p>
@@ -138,7 +169,7 @@ export function simulationsPage({ user, fach }) {
 /** Eine Simulation im Vollbild: schmale Leiste mit Rückweg, darunter die Simulation. */
 export function simulationPage({ user, fach, sim }) {
   return layout({
-    title: sim.titel, user, bare: true, wide: true, body: `
+    title: sim.titel, user, bare: true, wide: true, aktivesFach: fach.id, body: `
     <div class="lesson-bar sim-bar">
       <a href="/${esc(fach.id)}" class="back">← ${esc(fach.kurz)}</a>
       <h1>${esc(sim.titel)}</h1>
@@ -153,7 +184,7 @@ export function simulationPage({ user, fach, sim }) {
 
 export function gradePickerPage({ user, fach, grades, own, sets }) {
   return layout({
-    title: fach.fach, user, body: `
+    title: fach.fach, user, aktivesFach: fach.id, body: `
     <header class="page-head">
       <h1>${esc(fach.fach)}</h1>
       <p class="muted">${fach.beschreibung ? `${md(fach.beschreibung)} ` : ''}Wähle deine Klassenstufe. Die Inhalte folgen dem schulinternen Curriculum.</p>
@@ -180,18 +211,25 @@ export function gradePickerPage({ user, fach, grades, own, sets }) {
 export function gradePage({ user, fach, grade, grades, sets }) {
   const p = gradeProgress(grade, sets.solved, sets.understood);
   return layout({
-    title: `${fach.kurz} ${grade.name}`, user, body: `
+    title: `${fach.kurz} ${grade.name}`, user, aktivesFach: fach.id, body: `
     ${crumbs([{ href: `/${fach.id}`, label: fach.kurz }, { label: grade.name }])}
     <header class="page-head head-row">
       <div>
-        <h1>${esc(grade.name)}</h1>
+        <h1>${esc(fach.fach)} · ${esc(grade.name)}</h1>
         ${p.topics ? bar(p.prozent, `${p.done} von ${p.total} Übungen gelöst · ${p.verstanden} von ${p.topics} Themen verstanden`) : ''}
       </div>
       ${gradeSwitch(fach, grades, grade.stufe)}
     </header>
+    ${grade.themenfelder.length > 1 ? `
+    <nav class="tf-jump" aria-label="Zu einem Themenfeld springen">
+      ${grade.themenfelder.map(tf => `<a href="#tf-${esc(tf.id)}" title="${esc(tf.titel)}"><b>${esc(tf.nummer)}</b> <span class="tf-jump-titel">${esc(tf.titel)}</span></a>`).join('')}
+    </nav>` : ''}
     ${grade.themenfelder.map(tf => `
     <section class="themenfeld" aria-labelledby="tf-${esc(tf.id)}">
-      <h2 id="tf-${esc(tf.id)}"><span class="tf-num">${esc(tf.nummer)}</span> ${esc(tf.titel)}</h2>
+      <div class="tf-head">
+        <h2 id="tf-${esc(tf.id)}"><span class="tf-num">${esc(tf.nummer)}</span> ${esc(tf.titel)}</h2>
+        ${tf.topics.length ? `<span class="tf-count">${tf.topics.length} ${tf.topics.length === 1 ? 'Thema' : 'Themen'}</span>` : ''}
+      </div>
       ${tf.beschreibung ? `<p class="muted">${md(tf.beschreibung)}</p>` : ''}
       ${tf.topics.length ? `
       <div class="cards">
@@ -208,10 +246,10 @@ export function gradePage({ user, fach, grade, grades, sets }) {
             <div class="card-top"><h3>${esc(t.titel)}</h3>${tp.verstanden ? '<span class="badge ok" title="Verstehen abgeschlossen">✓ Verstanden</span>' : ''}</div>
             ${t.kurz ? `<p>${md(t.kurz)}</p>` : ''}
             <div class="card-meta">
-              ${t.interaktiv.length ? '<span class="chip">Interaktiv</span>' : ''}
+              ${t.interaktiv.length ? '<span class="chip akzent">Interaktiv</span>' : ''}
               <span class="chip">${tp.total} Übungen</span>
             </div>
-            ${tp.total ? bar(tp.prozent, `${tp.done} / ${tp.total} gelöst`) : ''}
+            ${tp.total ? (tp.done ? bar(tp.prozent, `${tp.done} / ${tp.total} gelöst`) : '<span class="small muted">Noch nicht begonnen</span>') : ''}
           </a>`;
         }).join('')}
       </div>` : `
@@ -249,7 +287,7 @@ function topicHead({ fach, grade, topic, tab, progress }) {
 const lessonFrame = (l, done) => `
   <figure class="interactive" data-lesson="${esc(l.slug)}">
     <figcaption>
-      <span><span class="chip">Interaktiv</span> <strong>${esc(l.title)}</strong>${done ? ' <span class="badge ok">✓ ausprobiert</span>' : ''}</span>
+      <span><span class="chip akzent">Interaktiv</span> <strong>${esc(l.title)}</strong>${l.minutes ? ` <span class="small muted">ca. ${esc(l.minutes)} Min.</span>` : ''}${done ? ' <span class="badge ok">✓ ausprobiert</span>' : ''}</span>
       <a href="/lektion/${esc(l.slug)}" target="_blank" rel="noopener">Im Vollbild öffnen ↗</a>
     </figcaption>
     ${l.description ? `<p class="small muted">${esc(l.description)}</p>` : ''}
@@ -262,7 +300,7 @@ const lessonFrame = (l, done) => `
 export function topicUnderstandPage({ user, fach, grade, topic, progress, lessons, extras, lessonDone, nextTopic }) {
   const v = topic.verstehen;
   return layout({
-    title: topic.titel, user, scripts: ['/static/uebung.js'], body: `
+    title: topic.titel, user, aktivesFach: fach.id, scripts: ['/static/uebung.js'], body: `
     ${topicHead({ fach, grade, topic, tab: 'verstehen', progress })}
     <div class="topic-grid" data-topic="${esc(topic.id)}">
       <div class="topic-main">
@@ -314,7 +352,7 @@ export function topicUnderstandPage({ user, fach, grade, topic, progress, lesson
 export function topicPracticePage({ user, fach, grade, topic, progress, solved, stats, nextTopic }) {
   const goals = Object.fromEntries(topic.lernziele.map(l => [l.id, l.text]));
   return layout({
-    title: `${topic.titel} – Üben`, user, scripts: ['/static/uebung.js'], body: `
+    title: `${topic.titel} – Üben`, user, aktivesFach: fach.id, scripts: ['/static/uebung.js'], body: `
     ${topicHead({ fach, grade, topic, tab: 'ueben', progress })}
     ${topic.uebungen.length ? `
     <div class="filters" role="group" aria-label="Übungen filtern">

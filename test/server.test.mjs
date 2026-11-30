@@ -237,7 +237,8 @@ test('Sandbox: Simulationsübersicht, Schaltkreis-Labor und Rückweg zur Fachüb
   assert.match(home, /href="\/sandbox"/);
   assert.doesNotMatch(home, /href="\/lektion\/sandbox-schaltkreis"/, 'Simulation erscheint nicht doppelt als Lerneinheit');
   const nav = await (await t.req('/physik')).text();
-  assert.match(nav, /<a href="\/sandbox">Sandbox<\/a>/, 'Sandbox im Hauptmenü');
+  assert.match(nav, /class="fachnav"[\s\S]*?href="\/sandbox"[\s\S]*?Sandbox<\/a>/, 'Sandbox in der Fächerleiste');
+  assert.match(nav, /<a href="\/physik" class="active" aria-current="page">Physik<\/a>/, 'aktuelles Fach hervorgehoben');
 
   const uebersicht = await (await t.req('/sandbox')).text();
   assert.match(uebersicht, /Schaltkreis-Labor/);

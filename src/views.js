@@ -6,18 +6,39 @@ export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;'
 const fmtDate = s => s ? new Date(s.replace(' ', 'T') + 'Z').toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '';
 const roleName = { student: 'Schüler/in', teacher: 'Lehrkraft', admin: 'Admin' };
 
-export function layout({ title, user, body, wide = false, bare = false, scripts = [], modules = [] }) {
+/** Initialen für die Konto-Pille in der Kopfzeile, z. B. „Mara Kern“ → „MK“. */
+export const initialen = s => String(s ?? '').trim().split(/[\s._-]+/).filter(Boolean).slice(0, 2)
+  .map(w => [...w][0].toUpperCase()).join('') || '?';
+
+// Baukasten-Symbol für die Sandbox-Pille in der Fächerleiste
+const SANDBOX_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/><path d="M13 7h8M17 3v8M7 13v8M3 17h8"/></svg>`;
+
+/** `aktivesFach`: id des Fachs, dessen Pille in der Fächerleiste hervorgehoben wird. */
+export function layout({ title, user, body, wide = false, bare = false, scripts = [], modules = [], aktivesFach = '' }) {
+  const fachPille = f => {
+    const aktiv = f.id === aktivesFach;
+    const sandbox = (f.simulationen || []).length > 0;
+    const klassen = [aktiv && 'active', sandbox && !aktiv && 'sandbox'].filter(Boolean).join(' ');
+    return `<a href="/${esc(f.id)}"${klassen ? ` class="${klassen}"` : ''}${aktiv ? ' aria-current="page"' : ''}>${sandbox ? SANDBOX_ICON : ''}${esc(f.kurz)}</a>`;
+  };
   const nav = user ? `
     <a class="skip" href="#inhalt">Zum Inhalt springen</a>
-    <nav class="top" aria-label="Hauptmenü">
-      <a class="brand" href="/">${esc(config.siteName)}</a>
-      <div class="nav-right">
-        ${visibleFaecher().map(f => `<a href="/${esc(f.id)}">${esc(f.kurz)}</a>`).join('')}
-        ${user.role !== 'student' ? '<a href="/admin">Verwaltung</a>' : ''}
-        <span class="who" title="${esc(user.username)}">${esc(user.name || user.username)}${user.klasse ? ` · ${esc(user.klasse)}` : ''}</span>
-        <form method="post" action="/auth/logout"><button class="link">Abmelden</button></form>
-      </div>
-    </nav>` : '';
+    <header class="kopf">
+      <nav class="top" aria-label="Hauptmenü">
+        <a class="brand" href="/">
+          <span class="logo" aria-hidden="true">${esc([...config.siteName.trim()][0] || 'L')}</span>
+          <span class="brand-text"><strong>${esc(config.siteName)}</strong>${config.siteSubtitle ? `<small>${esc(config.siteSubtitle)}</small>` : ''}</span>
+        </a>
+        <div class="nav-right">
+          ${user.role !== 'student' ? '<a href="/admin">Verwaltung</a>' : ''}
+          <span class="who" title="${esc(user.username)}"><span class="initialen" aria-hidden="true">${esc(initialen(user.name || user.username))}</span><span class="who-text">${esc(user.name || user.username)}${user.klasse ? ` · ${esc(user.klasse)}` : ''}</span></span>
+          <form method="post" action="/auth/logout"><button class="link">Abmelden</button></form>
+        </div>
+      </nav>
+      <nav class="fachnav" aria-label="Fächer">
+        <div class="pillen">${visibleFaecher().map(fachPille).join('')}</div>
+      </nav>
+    </header>` : '';
   return `<!doctype html>
 <html lang="de">
 <head>
@@ -70,7 +91,10 @@ export function messagePage({ title, text, user }) {
 /** `subjects`: fertige Karten der Fächer (aus views-fach.js), leer wenn es keine gibt. */
 export function homePage({ user, lessons, done, subjects = '' }) {
   const physik = Boolean(subjects);
-  const hero = subjects ? `<div class="grade-grid">${subjects}</div>` : '';
+  const hero = subjects ? `
+    <h2 class="sektion">Deine Fächer</h2>
+    <p class="muted sektion-text">Die Inhalte folgen dem schulinternen Curriculum.${user.klasse ? ' Deine Klassenstufe ist vorausgewählt.' : ''}</p>
+    <div class="grade-grid">${subjects}</div>` : '';
   const total = lessons.length, n = lessons.filter(l => done.has(l.slug)).length;
   const bySubject = new Map();
   for (const l of lessons) { if (!bySubject.has(l.subject)) bySubject.set(l.subject, []); bySubject.get(l.subject).push(l); }
